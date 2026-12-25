@@ -18,7 +18,7 @@ ARG TARGETARCH
 
 # Pinned versions for the components we fetch outside apt.
 ARG TTYD_VERSION=1.7.7
-ARG PITCHFORK_VERSION=2.22.0
+ARG PITCHFORK_VERSION=2.41.0
 ARG OAUTH2_PROXY_VERSION=7.15.4
 ARG CADDY_VERSION=2.11.4
 # Engine + rootless helpers + the compose plugin, for the docker component.

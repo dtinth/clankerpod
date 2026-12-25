@@ -857,11 +857,18 @@ is yours to fix, and must not make an orchestrator restart the container.
 
 Logs are rotated so they cannot fill the disk. pitchfork prunes both supervisors'
 stores hourly, keeping the last `LOG_RETENTION_LINES` lines (default `10000`) per
-daemon and nothing older than `LOG_RETENTION_DAYS` days (default `7`). The
-store is kept in SQLite's auto-vacuum mode, so pruning gives the disk space back, and
-pitchfork's own `pitchfork.log` is limited to warnings and emptied on each start. The
-compose file the configurator writes also caps Docker's own copy of the output
-(`json-file`, 3 × 10 MB per container).
+daemon and nothing older than `LOG_RETENTION_DAYS` days (default `7`), whichever
+is hit first. Since pitchfork 2.40.0 the supervisor also reclaims the freed
+SQLite space after each prune (an incremental vacuum plus a WAL-checkpoint
+truncate), so the `logs.db` shrinks instead of only ever ratcheting up to its
+high-water mark — the bug that made a chatty daemon's store grow without bound on
+older pitchfork. On the first start after upgrading from such a store, pitchfork
+runs a one-time full `VACUUM` once retention has freed enough of it; on a very
+large store that can briefly hold up log writes, but only that once.
+`compact-pf-logs` still runs before each supervisor starts, to empty pitchfork's
+own append-only `pitchfork.log` (kept to warnings) and to put a legacy store into
+an auto-vacuuming mode. The compose file the configurator writes also caps
+Docker's own copy of the output (`json-file`, 3 × 10 MB per container).
 
 Run `scripts/smoke-test.sh` against a live container to check the whole thing:
 
